@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PakPharma Sales, Profit and Demand Dashboard</title>
+<style>
+:root{--dt:#173F3F;--t:#1F7A6E;--o:#E86A2C;--g:#E8B44A;--r:#C0392B;--bg:#F5F1E8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--dt);font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+header{background:var(--dt);color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:22px;font-weight:600}
+header p{margin:2px 0 0;font-size:13px;opacity:.8}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{font:inherit;font-size:14px;padding:8px 18px;border-radius:20px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer}
+.filters button:hover{background:rgba(255,255,255,.12)}
+.filters button.on{background:var(--g);border-color:var(--g);color:var(--dt);font-weight:600}
+.filters button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+main{max-width:1280px;margin:0 auto;padding:20px 24px 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.kpi{border-radius:12px;padding:16px 18px;color:#fff}
+.kpi span{font-size:13px}
+.kpi b{display:block;font-size:30px;font-weight:600;margin:4px 0 2px}
+.kpi small{font-size:12.5px}
+.k1{background:var(--t)}.k2{background:var(--o)}.k3{background:var(--g);color:var(--dt)}.k4{background:var(--r)}
+.alert{display:none;margin-top:16px;background:#fff;border:2px solid var(--r);border-left-width:9px;border-radius:10px;padding:12px 16px}
+.alert.show{display:block}
+.alert h2{margin:0 0 4px;font-size:16px;color:var(--r)}
+.alert p{margin:0;font-size:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px;margin-top:16px}
+.card{background:#fff;border-radius:12px;padding:16px;border-top:4px solid var(--t)}
+.card.c2{border-top-color:var(--o)}.card.c3{border-top-color:var(--r)}.card.c4{border-top-color:var(--g)}
+.card h3{margin:0;font-size:16px}
+.card p{margin:2px 0 10px;font-size:12.5px;color:#4a6464;line-height:1.4}
+.ch{position:relative;height:300px}
+footer{text-align:center;font-size:12px;color:#4a6464;padding:8px 24px 24px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PakPharma Sales, Profit and Demand Dashboard</h1>
+    <p>Nov 2023 to Oct 2026, simulated data, amounts in PKR</p>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="Branch filter">
+    <button class="on" data-c="All">All</button>
+    <button data-c="Karachi">Karachi</button>
+    <button data-c="Lahore">Lahore</button>
+    <button data-c="Islamabad">Islamabad</button>
+  </div>
+</header>
+<main>
+  <section class="kpis">
+    <div class="kpi k1"><span>Total Sales</span><b id="v1">0</b><small id="s1"></small></div>
+    <div class="kpi k2"><span>Total Profit</span><b id="v2">0</b><small id="s2"></small></div>
+    <div class="kpi k3"><span>Orders</span><b id="v3">0</b><small id="s3"></small></div>
+    <div class="kpi k4"><span>Expiry Loss</span><b id="v4">0</b><small id="s4"></small></div>
+  </section>
+  <section class="alert" id="alert" role="alert">
+    <h2>Red alert: Saddar branch, Expiry Loss High</h2>
+    <p id="alertText"></p>
+  </section>
+  <section class="grid">
+    <div class="card"><h3>Monthly Sales vs Profit</h3><p id="t1"></p><div class="ch"><canvas id="c1"></canvas></div></div>
+    <div class="card c2"><h3>Product Profitability</h3><p id="t2"></p><div class="ch"><canvas id="c2"></canvas></div></div>
+    <div class="card c3"><h3>Karachi vs Lahore A/B Test</h3><p>Monthly sales in PKR million. The red line marks the Karachi offer launch on 1 May 2026. Estimated lift in order value is about 32% (95% interval 2.4% to 70%, p = 0.032), compared with Lahore as control.</p><div class="ch"><canvas id="c3"></canvas></div></div>
+    <div class="card c4"><h3>Next 3 Months Forecast: Panadol vs Amoxil</h3><p id="t4"></p><div class="ch"><canvas id="c4"></canvas></div></div>
+  </section>
+</main>
+<footer>The A/B test and forecast always cover the whole company, so the branch filter changes only the cards, the monthly chart and the product chart.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const D={"months":["Nov 23","Dec 23","Jan 24","Feb 24","Mar 24","Apr 24","May 24","Jun 24","Jul 24","Aug 24","Sep 24","Oct 24","Nov 24","Dec 24","Jan 25","Feb 25","Mar 25","Apr 25","May 25","Jun 25","Jul 25","Aug 25","Sep 25","Oct 25","Nov 25","Dec 25","Jan 26","Feb 26","Mar 26","Apr 26","May 26","Jun 26","Jul 26","Aug 26","Sep 26","Oct 26"],"m":{"Karachi":{"s":[613,719,1747,1331,996,946,1102,1068,606,539,2091,1474,784,544,496,908,672,856,1128,845,2008,664,1835,674,871,2277,999,1174,972,1024,1377,2110,858,1527,2408,1187],"p":[195,181,245,332,5,266,333,254,175,117,460,380,120,105,136,217,142,185,251,212,542,125,384,124,108,538,214,149,73,186,284,481,190,261,469,247]},"Lahore":{"s":[796,805,482,692,1493,1050,1772,2635,1423,979,901,3053,711,998,2305,979,411,1451,408,819,2489,625,1022,683,996,2490,923,645,2583,2061,1579,898,1550,1121,1576,630],"p":[200,112,135,190,470,267,344,708,392,259,185,439,196,270,409,100,111,371,137,171,385,143,210,144,202,649,204,137,499,534,380,183,362,293,335,137]},"Islamabad":{"s":[539,414,581,624,455,423,412,1339,955,1375,702,895,1191,225,1132,829,918,271,550,528,1183,470,664,1330,750,68,667,455,1190,2716,613,655,266,490,1173,1687],"p":[175,102,136,108,65,127,118,376,143,496,222,143,208,61,305,218,-252,74,154,135,292,66,157,324,133,16,133,105,302,659,149,115,89,118,291,96]},"Rawalpindi":{"s":[228,992,143,548,1356,97,330,131,38,785,346,337,474,1349,828,490,11,1321,706,412,248,1267,1084,362,259,217,214,505,179,463,270,288,45,59,588,1271],"p":[76,178,3,148,204,28,81,34,12,167,65,93,72,67,210,123,4,228,109,106,59,235,243,86,64,28,66,148,54,98,49,58,13,14,153,382]},"Hyderabad":{"s":[1456,1311,928,571,296,342,863,268,758,827,929,958,643,1177,534,646,520,709,2334,412,1107,1536,930,1011,544,1365,550,979,465,1008,887,778,1137,1466,802,582],"p":[415,373,293,93,92,40,240,75,213,204,259,254,185,332,128,183,140,153,618,114,303,250,181,224,136,275,122,242,135,236,197,172,284,383,182,157]}},"t":{"Karachi":{"s":41428,"p":8686,"o":775,"e":1941,"k":30801,"r":52},"Lahore":{"s":46036,"p":10259,"o":626,"e":1543,"k":34235,"r":30},"Islamabad":{"s":28732,"p":6159,"o":261,"e":1151,"k":21422,"r":14},"Rawalpindi":{"s":18238,"p":3758,"o":207,"e":794,"k":13686,"r":14},"Hyderabad":{"s":31629,"p":7881,"o":504,"e":722,"k":23027,"r":20}},"pr":{"Karachi":{"Actifed":273,"Amoxil":1895,"Augmentin":1807,"Benadryl":442,"Brufen":380,"Calpol":467,"Caltrate":602,"Daonil":131,"Flagyl":442,"Glucophage":417,"Januvia":386,"Neurobion":370,"Panadol":307,"Surbex-Z":573,"Ventolin":193},"Lahore":{"Actifed":374,"Amoxil":1707,"Augmentin":1308,"Benadryl":587,"Brufen":504,"Calpol":313,"Caltrate":689,"Daonil":313,"Flagyl":734,"Glucophage":500,"Januvia":845,"Neurobion":866,"Panadol":456,"Surbex-Z":444,"Ventolin":618},"Islamabad":{"Actifed":276,"Amoxil":596,"Augmentin":1071,"Benadryl":436,"Brufen":319,"Calpol":127,"Caltrate":624,"Daonil":94,"Flagyl":323,"Glucophage":89,"Januvia":274,"Neurobion":707,"Panadol":269,"Surbex-Z":334,"Ventolin":619},"Rawalpindi":{"Actifed":208,"Amoxil":495,"Augmentin":547,"Benadryl":164,"Brufen":161,"Calpol":105,"Caltrate":348,"Daonil":122,"Flagyl":84,"Glucophage":227,"Januvia":355,"Neurobion":384,"Panadol":219,"Surbex-Z":135,"Ventolin":204},"Hyderabad":{"Actifed":349,"Amoxil":753,"Augmentin":1454,"Benadryl":547,"Brufen":260,"Calpol":486,"Caltrate":476,"Daonil":217,"Flagyl":418,"Glucophage":335,"Januvia":198,"Neurobion":537,"Panadol":425,"Surbex-Z":844,"Ventolin":581}},"fore":{"Panadol":{"h":[1564,2086,2703,1375,5177,3645,1747,3520,7579,6270,5741,1788,2382,2250,9657,9433,2263,12272,6530,2813,11353,3783,6847,4531,2510,4699,1471,1589,3402,4294,3496,5335,3375,7861,11858,6763],"f":[4721,4721,4721],"lo":0,"hi":11561},"Amoxil":{"h":[4601,424,526,2276,2133,2781,3939,4037,2074,1759,1938,710,0,264,1519,1216,324,1216,4259,1259,6503,999,1275,1497,208,1990,117,1535,1374,1202,3677,1691,1353,1057,3105,1275],"f":[379,153,210],"lo":0,"hi":3514}},"sad":{"e":1.14,"ep":19.0,"r":19.2,"mg":1.0,"lo":0.5,"hi":5.9},"offerIdx":30,"fl":["Nov 26","Dec 26","Jan 27"]};
+const C=['Karachi','Lahore','Islamabad','Rawalpindi','Hyderabad'];
+const TEAL='#1F7A6E',ORG='#E86A2C',GOLD='#E8B44A',RED='#C0392B',DT='#173F3F';
+Chart.defaults.font.family="'Segoe UI',Tahoma,Arial,sans-serif";
+Chart.defaults.color=DT;
+let sel='All';
+const cs=()=>sel==='All'?C:[sel];
+const sum=f=>cs().reduce((a,c)=>a+f(c),0);
+const M=v=>(v/1000).toFixed(1);
+const fm=v=>'PKR '+M(v)+'M';
+
+function anim(id,target,fmt){
+  const el=document.getElementById(id),from=el._v||0,t0=performance.now();
+  el._v=target;
+  (function step(n){
+    const p=Math.min((n-t0)/450,1),v=from+(target-from)*(1-Math.pow(1-p,3));
+    el.textContent=fmt(v);
+    if(p<1)requestAnimationFrame(step);
+  })(t0);
+}
+function kpis(){
+  const s=sum(c=>D.t[c].s),p=sum(c=>D.t[c].p),o=sum(c=>D.t[c].o),e=sum(c=>D.t[c].e),k=sum(c=>D.t[c].k),r=sum(c=>D.t[c].r);
+  anim('v1',s,fm);anim('v2',p,fm);anim('v3',o,v=>Math.round(v).toLocaleString('en-US'));anim('v4',e,fm);
+  s1.textContent='Average order PKR '+Math.round(s/o)+'K';
+  s2.textContent='Profit margin '+(100*p/s).toFixed(1)+'%';
+  s3.textContent='Return rate '+(100*r/o).toFixed(1)+'%';
+  s4.textContent=(100*e/k).toFixed(1)+'% of cost';
+}
+
+const monthly=new Chart(c1,{data:{labels:D.months,datasets:[
+  {type:'bar',label:'Sales',data:[],backgroundColor:TEAL,borderRadius:3,order:2},
+  {type:'line',label:'Profit',data:[],borderColor:ORG,backgroundColor:ORG,borderWidth:3,tension:.3,pointRadius:2,order:1}]},
+  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  scales:{y:{title:{display:true,text:'PKR million'},grid:{color:'#e8e2d4'}},x:{grid:{display:false},ticks:{maxTicksLimit:12}}},
+  plugins:{tooltip:{callbacks:{label:x=>x.dataset.label+': PKR '+x.parsed.y.toFixed(2)+'M'}}}}});
+
+const prod=new Chart(c2,{type:'bar',data:{labels:[],datasets:[{label:'Profit',data:[],backgroundColor:[],borderRadius:4}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+  scales:{x:{title:{display:true,text:'Profit, PKR million'},grid:{color:'#e8e2d4'}},y:{grid:{display:false}}},
+  plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>'Profit: PKR '+x.parsed.x.toFixed(2)+'M'}}}}});
+
+const offer={id:'offer',afterDatasetsDraw(ch){
+  const x=ch.scales.x.getPixelForValue(D.offerIdx),a=ch.chartArea,c=ch.ctx;
+  c.save();c.strokeStyle=RED;c.lineWidth=2.5;c.setLineDash([7,4]);
+  c.beginPath();c.moveTo(x,a.top);c.lineTo(x,a.bottom);c.stroke();c.setLineDash([]);
+  c.fillStyle=RED;c.font='600 12px Segoe UI';c.textAlign='right';c.fillText('Offer launch, 1 May 2026',x-6,a.top+12);c.restore();}};
+new Chart(c3,{type:'line',plugins:[offer],data:{labels:D.months,datasets:[
+  {label:'Karachi (offer)',data:D.m.Karachi.s.map(v=>v/1000),borderColor:ORG,backgroundColor:ORG,borderWidth:3,tension:.3,pointRadius:2},
+  {label:'Lahore (control)',data:D.m.Lahore.s.map(v=>v/1000),borderColor:TEAL,backgroundColor:TEAL,borderWidth:3,tension:.3,pointRadius:2}]},
+  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  scales:{y:{title:{display:true,text:'PKR million'},grid:{color:'#e8e2d4'}},x:{grid:{display:false},ticks:{maxTicksLimit:12}}},
+  plugins:{tooltip:{callbacks:{label:x=>x.dataset.label+': PKR '+x.parsed.y.toFixed(2)+'M'}}}}});
+
+const n=D.months.length,L=D.months.concat(D.fl),pad=a=>a.concat(Array(3).fill(null));
+const fcs=h=>Array(n-1).fill(null).concat([h[n-1]],D.fl.map((_,i)=>null));
+const F=D.fore;
+const fl=(p)=>Array(n-1).fill(null).concat([F[p].h[n-1]],F[p].f);
+new Chart(c4,{type:'line',data:{labels:L,datasets:[
+  {label:'Panadol actual',data:pad(F.Panadol.h),borderColor:TEAL,backgroundColor:TEAL,borderWidth:2.5,pointRadius:1.5,tension:.25},
+  {label:'Panadol forecast',data:fl('Panadol'),borderColor:TEAL,backgroundColor:TEAL,borderWidth:3,borderDash:[6,4],pointRadius:5},
+  {label:'Amoxil actual',data:pad(F.Amoxil.h),borderColor:ORG,backgroundColor:ORG,borderWidth:2.5,pointRadius:1.5,tension:.25},
+  {label:'Amoxil forecast',data:fl('Amoxil'),borderColor:ORG,backgroundColor:ORG,borderWidth:3,borderDash:[6,4],pointRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  scales:{y:{beginAtZero:true,title:{display:true,text:'Units'},grid:{color:'#e8e2d4'}},x:{grid:{display:false},ticks:{maxTicksLimit:12}}},
+  plugins:{tooltip:{callbacks:{label:x=>x.parsed.y==null?'':x.dataset.label+': '+Math.round(x.parsed.y).toLocaleString('en-US')+' units'}}}}});
+const u=v=>v.toLocaleString('en-US');
+t4.textContent='Monthly units. Panadol is forecast at about '+u(F.Panadol.f[0])+' a month (95% range up to '+u(F.Panadol.hi)+'); Amoxil at '+F.Amoxil.f.map(u).join(', ')+' for Nov, Dec and Jan. Demand is lumpy, so treat these as planning ranges.';
+
+function update(){
+  kpis();
+  const arr=a=>D.months.map((_,i)=>cs().reduce((x,c)=>x+D.m[c][a][i],0)/1000);
+  monthly.data.datasets[0].data=arr('s');monthly.data.datasets[1].data=arr('p');monthly.update();
+  const pm={};cs().forEach(c=>Object.entries(D.pr[c]).forEach(([k,v])=>pm[k]=(pm[k]||0)+v));
+  const e=Object.entries(pm).sort((a,b)=>b[1]-a[1]);
+  prod.data.labels=e.map(x=>x[0]);prod.data.datasets[0].data=e.map(x=>x[1]/1000);
+  prod.data.datasets[0].backgroundColor=e.map((x,i)=>x[1]<0?RED:i===0?ORG:TEAL);prod.update();
+  const who=sel==='All'?'all branches':sel;
+  t1.textContent='Sales (bars) and profit (line) in PKR million for '+who+'.';
+  t2.textContent='Profit by medicine in PKR million for '+who+'. Orange is the top earner.';
+  alert.classList.toggle('show',sel==='All'||sel==='Karachi');
+}
+const S=D.sad;
+alertText.textContent='Saddar lost PKR '+S.e+'M to expired and returned stock, which is '+S.ep+'% of its cost, against '+S.lo+'% to '+S.hi+'% at the other Karachi branches. Its return rate is '+S.r+'% and its profit margin only '+S.mg+'%. Stop overstocking and approve returns before reordering.';
+filters.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  sel=b.dataset.c;
+  filters.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  update();
+});
+update();
+</script>
+</body>
+</html>
