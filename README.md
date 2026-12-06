@@ -4,12 +4,8 @@
 
 This project demonstrates how a Data Analyst can turn transactional sales data into business insights: identify profit leakage, investigate branch-level losses, evaluate a sales promotion, and support inventory planning with demand forecasts.
 
-**Tools:** SQL (PostgreSQL) · Python · Pandas · NumPy · SciPy · scikit-learn · HTML · CSS · JavaScript · Chart.js · Power BI theme
-
 ### 🚀 Live Interactive Dashboard
-
 [**Open PakPharma Dashboard**](https://shaikhurrehman72814-dev.github.io/Pakpharma-sales-profit-demand-intelligence/PakPharma-Dashboard..html.html) — view the interactive dashboard directly in your browser.
-
 
 > **Important:** This is a portfolio case study built with simulated data. The findings and financial figures below describe the project dataset and dashboard only; they are not claims about a real pharmaceutical company.
 
@@ -141,35 +137,9 @@ The dashboard uses Chart.js from a CDN, so an internet connection is required wh
 | `Pakpharma_analysis.py.py` | Python cleaning, KPI analysis, statistical testing, forecasting, and chart generation |
 | `Pakpharma_Queries.sql.sql` | PostgreSQL cleaning, modelling, and business analysis queries |
 | `Pak Pharma_powerBi_Theme.json.json` | Custom Power BI theme for consistent report styling |
+.
 
-## 8. Run the Project
-
-### View the dashboard
-1. Download or clone this repository.
-2. Open `PakPharma-Dashboard..html.html` in a modern browser.
-3. Keep an internet connection available for the Chart.js library.
-
-### Run the Python analysis
-
-Install the required packages:
-
-```bash
-pip install pandas numpy matplotlib seaborn scipy scikit-learn
-```
-
-Run the script with the CSV file:
-
-```bash
-python Pakpharma_analysis.py.py --input "Pakpharma Dataset.xlsx.csv"
-```
-
-The script creates a `pakpharma_output/` folder containing cleaned data, KPI results, A/B test results, forecast outputs, backtesting results, and charts.
-
-### Run the SQL analysis
-
-The SQL script is written for PostgreSQL. Open it in pgAdmin or psql after creating/selecting a database. Check the CSV path in its `\copy` command and update it to the actual dataset filename and local path before importing.
-
-## 9. Skills Demonstrated
+## 8. Skills Demonstrated
 
 **Data analysis:** data cleaning, exploratory analysis, KPI development, profitability analysis, business interpretation.
 
@@ -185,7 +155,7 @@ The SQL script is written for PostgreSQL. Open it in pgAdmin or psql after creat
 
 ## About the Analyst
 
-**Abdul Rehman**  
+**Abdul Rehman Shaikh**  
 Aspiring Data Analyst | SQL · Excel · Python · Power BI
 
 This project is part of my data analytics portfolio and demonstrates my approach to solving business questions with data—from cleaning and analysis to insight communication and recommendations.
