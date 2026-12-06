@@ -8,7 +8,7 @@ This project demonstrates how a Data Analyst can turn transactional sales data i
 
 ### 🚀 Live Interactive Dashboard
 
-[**Open PakPharma Dashboard**](https://htmlpreview.github.io/?https://github.com/shaikhurrehman72814-dev/Pakpharma-sales-profit-demand-intelligence/blob/main/PakPharma-Dashboard..html.html) — view the interactive dashboard directly in your browser.
+[**Open PakPharma Dashboard**](https://shaikhurrehman72814-dev.github.io/Pakpharma-sales-profit-demand-intelligence/PakPharma-Dashboard..html.html) — view the interactive dashboard directly in your browser.
 
 
 > **Important:** This is a portfolio case study built with simulated data. The findings and financial figures below describe the project dataset and dashboard only; they are not claims about a real pharmaceutical company.
@@ -127,7 +127,7 @@ The standalone HTML dashboard includes:
 - Three-month Panadol and Amoxil demand forecast.
 - Branch/city filters for All, Karachi, Lahore, and Islamabad.
 
-[Open the Live Interactive Dashboard](https://htmlpreview.github.io/?https://github.com/shaikhurrehman72814-dev/Pakpharma-sales-profit-demand-intelligence/blob/main/PakPharma-Dashboard..html.html)  
+[Open the Live Interactive Dashboard](https://shaikhurrehman72814-dev.github.io/Pakpharma-sales-profit-demand-intelligence/PakPharma-Dashboard..html.html)  
 [View the dashboard HTML source](./PakPharma-Dashboard..html.html)
 
 The dashboard uses Chart.js from a CDN, so an internet connection is required when viewing it in a browser.
