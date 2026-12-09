@@ -153,9 +153,8 @@ The dashboard uses Chart.js from a CDN, so an internet connection is required wh
 
 ---
 
-## About the Analyst
+## Author
 
 **Abdul Rehman Shaikh**  
-Aspiring Data Analyst | SQL · Excel · Python · Power BI
-
-This project is part of my data analytics portfolio and demonstrates my approach to solving business questions with data—from cleaning and analysis to insight communication and recommendations.
+**DATA ANALYST**  
+GitHub: [shaikhurrehman72814-dev](https://github.com/shaikhurrehman72814-dev)
